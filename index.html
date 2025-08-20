@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Yes or No</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Love+Light&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/gif" href="favicon.ico">
+
+  <style>
+    /* layout principale */
+    body{
+      background-color: rgb(245, 200, 208);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      height: 100vh;
+      margin: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .gif{
+      border-radius:10px;
+      border-color: rgb(250, 164, 179);
+      box-shadow: 5px 5px 5px rgb(243, 110, 132);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .love-light-regular {
+      font-family: "Love Light", cursive;
+      font-weight: bolder;
+      font-style: normal;
+      font-size: 2.4rem;
+      text-align: center;
+      margin: 10px 0 20px;
+    }
+
+    /* bottoni: contenitore orizzontale */
+    .bottoni{
+      display: flex;
+      gap: 30px;
+      align-items: center;
+      justify-content: center;
+      position: relative; /* non necessario per la soluzione, ma utile se vuoi posizionare elementi "relativi" qui */
+      width: 100%;
+      max-width: 420px;
+      padding: 10px;
+    }
+
+    button{
+      background-color: rgb(205, 84, 105);
+      color: aliceblue;
+      border-radius: 20px;
+      border: none;
+      outline: none;
+      box-shadow: 5px 5px 5px rgb(206, 46, 73);
+      padding: 10px 15px;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: bolder;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+     @keyframes oscillazione {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-20px, 10px); } /* sinistra + giù */
+  50%  { transform: translate(20px, 0); }     /* destra */
+  75%  { transform: translate(-20px, -10px);} /* sinistra + su */
+  100% { transform: translate(0, 0); }        /* torna al centro */
+}
+@media (max-width:360px){
+  #no{ font-size: 0.9rem; padding: 8px 12px; }
+}
+img.gif{ max-width: 90%; height: auto; }
+#ima{ width: 12vw; min-width: 40px; }
+
+.oscilla {
+  animation: oscillazione 3s infinite ease-in-out;
+}
+
+    /* effetto hover SOLO per i bottoni diversi da #si (così #si non aumenta) */
+    .bottoni button:not(#si):hover{
+      transform: scale(1.2);
+    }
+
+    /* rendiamo il NO posizionato rispetto alla viewport (position: fixed) */
+    #no{
+      position: fixed;
+      /* posizioni iniziali */
+      left: calc(50% + 80px);
+      top: 50%;
+      transform: translate(-50%,-50%);
+      /* aumentare z-index così rimane sopra gli altri elementi */
+      z-index: 999;
+    }
+
+    /* evita che il pulsante si sposti verticalmente con margini (gestito da left/top) */
+    #no, #si { margin: 0; }
+
+    @keyframes float {
+      0%{ transform: translateY(0px); }
+      50%{ transform: translateY(-20px); }
+      100%{ transform: translateY(0px); }
+    }
+
+    /* piccola regola per mobile: allargare il gap se lo schermo è stretto */
+    @media (max-width:420px){
+      .bottoni{ gap: 12px; max-width: 360px; }
+    }
+    .warning{
+        color:red;
+        font-weight: bolder;
+        font-size: 2.5rem;
+        font-family: "Love Light", cursive;
+    }
+    .dai{
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: grid;
+        grid-template-columns: repeat(5,1fr);
+        column-gap: 10px;
+    }
+    .last{
+        color: red;
+        font-weight: bolder;
+        font-size: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+    <audio src="beabadoobee - Glue Song.mp3" id="ad" autoplay muted></audio>
+    <img src="audio-svgrepo-com (1).svg" alt="" width="50px" style="z-index: 10;cursor: pointer;" id="ima" class="oscilla">
+  <img src="Cat Love GIF.gif" alt="gatto" width="200px" class="gif">
+  <div class="dai"></div>
+  <p class="love-light-regular">Mi dedichi la luna questa notte?🌝</p>
+  <p class="warning"></p>
+
+  <div class="bottoni">
+    <button id="si">SI‼️‼️</button>
+    <button id="no">NO ❌❌</button>
+  </div>
+
+  <script>
+    let audio = document.getElementById("ad");
+    let ima=document.getElementById("ima")
+    ima.addEventListener("click",()=>{
+    audio.muted = false;   // tolgo il mute
+  audio.play(); 
+    })
+
+
+
+    let cont=0
+    const no = document.getElementById("no");
+    const grid=document.querySelector(".dai")
+    // funzione che muove il pulsante NO in una posizione casuale **dentro la viewport**
+    function muoviNoDentroViewport() {
+      // misure attuali del bottone (larghezza/altezza)
+      
+      const btnRect = no.getBoundingClientRect();
+      const btnW = btnRect.width;
+      const btnH = btnRect.height;
+
+      // dimensione viewport (window.innerWidth/innerHeight)
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      // massimo left/top per fare in modo che il bottone resti completamente dentro lo schermo
+      const maxLeft = Math.max(0, vw - btnW);
+      const maxTop  = Math.max(0, vh - btnH);
+
+      // scelgo posizioni casuali fra 0 e max
+      const left = Math.random() * maxLeft;
+      const top  = Math.random() * maxTop;
+
+      // assegno le coordinate (position: fixed)
+      no.style.left = left + "px";
+      no.style.top = top + "px";
+      // rimuovo transform iniziale (per non combinare translate con left/top)
+      no.style.transform = "none";
+      cont++
+      if(cont==3){
+            warning.textContent="Ti conviene cliccare di si 😼"
+        }
+    if(cont==6){
+        warning.textContent="Basta insistere 😿"
+    }
+    if(cont>10){
+        warning.textContent="Continuerò con i dai finchè non la smetti!"
+        let p=document.createElement("p")
+        p.classList.add("last")
+        p.textContent="DAI."
+        grid.append(p)
+    }
+    }
+    const warning=document.querySelector(".warning")
+        
+       
+    // sposto il NO quando il mouse passa sopra (desktop)
+    no.addEventListener("mouseover", muoviNoDentroViewport);
+
+    // e anche su touch (per mobile) — evita che l'utente tocchi e il bottone "escapes"
+    no.addEventListener("touchstart", (e)=>{
+      e.preventDefault(); // evita che il touch attivi click
+      muoviNoDentroViewport();
+    }, {passive: false});
+
+    // quando ridimensioni la finestra, se vuoi puoi riposizionare il pulsante (opzionale)
+    window.addEventListener("resize", ()=>{
+      // se il bottone si trova fuori dopo il resize lo riporto dentro
+      const rect = no.getBoundingClientRect();
+      if (rect.right > window.innerWidth || rect.bottom > window.innerHeight) {
+        muoviNoDentroViewport();
+      }
+    });
+
+    // --- (Opzionale) posizionamento iniziale più "centrato". Se preferisci puoi
+    // commentare la riga qui sotto e lasciare le posizioni iniziali definite in CSS.
+    window.addEventListener("load", () => {
+      // posiziona NO vicino al lato destro del contenitore centrale all'avvio
+      muoviNoDentroViewport();
+    });
+    const si=document.getElementById("si")
+     si.addEventListener("click", () => {
+    window.location.href = "heart.html"; 
+    // oppure: "https://www.google.com"
+  });
+  </script>
+</body>
+</html>
