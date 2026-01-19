@@ -6,230 +6,451 @@
   <title>Yes or No</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Love+Light&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Love+Light&family=Pacifico&display=swap" rel="stylesheet">
   <link rel="icon" type="image/gif" href="favicon.ico">
 
   <style>
-    /* layout principale */
-    body{
-      background-color: rgb(245, 200, 208);
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ffd6e0 0%, #ffa6ba 50%, #ff8fa3 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-direction: column;
-      height: 100vh;
-      margin: 0;
-      width: 100%;
-      box-sizing: border-box;
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
     }
 
-    .gif{
-      border-radius:10px;
-      border-color: rgb(250, 164, 179);
-      box-shadow: 5px 5px 5px rgb(243, 110, 132);
-      animation: float 3s ease-in-out infinite;
-    }
-
-    .love-light-regular {
-      font-family: "Love Light", cursive;
-      font-weight: bolder;
-      font-style: normal;
-      font-size: 2.4rem;
-      text-align: center;
-      margin: 10px 0 20px;
-    }
-
-    /* bottoni: contenitore orizzontale */
-    .bottoni{
-      display: flex;
-      gap: 30px;
-      align-items: center;
-      justify-content: center;
-      position: relative; /* non necessario per la soluzione, ma utile se vuoi posizionare elementi "relativi" qui */
-      width: 100%;
-      max-width: 420px;
-      padding: 10px;
-    }
-
-    button{
-      background-color: rgb(205, 84, 105);
-      color: aliceblue;
-      border-radius: 20px;
-      border: none;
-      outline: none;
-      box-shadow: 5px 5px 5px rgb(206, 46, 73);
-      padding: 10px 15px;
-      text-align: center;
-      font-size: 1.1rem;
-      font-weight: bolder;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-     @keyframes oscillazione {
-  0%   { transform: translate(0, 0); }
-  25%  { transform: translate(-20px, 10px); } /* sinistra + giù */
-  50%  { transform: translate(20px, 0); }     /* destra */
-  75%  { transform: translate(-20px, -10px);} /* sinistra + su */
-  100% { transform: translate(0, 0); }        /* torna al centro */
-}
-@media (max-width:360px){
-  #no{ font-size: 0.9rem; padding: 8px 12px; }
-}
-img.gif{ max-width: 90%; height: auto; }
-#ima{ width: 12vw; min-width: 40px; }
-
-.oscilla {
-  animation: oscillazione 3s infinite ease-in-out;
-}
-
-    /* effetto hover SOLO per i bottoni diversi da #si (così #si non aumenta) */
-    .bottoni button:not(#si):hover{
-      transform: scale(1.2);
-    }
-
-    /* rendiamo il NO posizionato rispetto alla viewport (position: fixed) */
-    #no{
+    /* Particelle fluttuanti */
+    .hearts-bg {
       position: fixed;
-      /* posizioni iniziali */
-      left: calc(50% + 80px);
-      top: 50%;
-      transform: translate(-50%,-50%);
-      /* aumentare z-index così rimane sopra gli altri elementi */
-      z-index: 999;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
     }
 
-    /* evita che il pulsante si sposti verticalmente con margini (gestito da left/top) */
-    #no, #si { margin: 0; }
+    .heart-particle {
+      position: absolute;
+      font-size: 20px;
+      animation: float-hearts 15s infinite;
+      opacity: 0.3;
+    }
+
+    @keyframes float-hearts {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.3;
+      }
+      90% {
+        opacity: 0.3;
+      }
+      100% {
+        transform: translateY(-100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Contenitore principale */
+    .container {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    /* Controllo audio */
+    .audio-control {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 10;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+    }
+
+    .audio-control:hover {
+      transform: scale(1.1);
+    }
+
+    .audio-control.playing {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+
+    /* GIF principale */
+    .gif-container {
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .gif {
+      border-radius: 20px;
+      border: 5px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 15px 35px rgba(243, 110, 132, 0.4),
+                  0 5px 15px rgba(0, 0, 0, 0.1);
+      animation: float 3s ease-in-out infinite;
+      max-width: 280px;
+      width: 90%;
+      height: auto;
+      display: block;
+    }
 
     @keyframes float {
-      0%{ transform: translateY(0px); }
-      50%{ transform: translateY(-20px); }
-      100%{ transform: translateY(0px); }
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
     }
 
-    /* piccola regola per mobile: allargare il gap se lo schermo è stretto */
-    @media (max-width:420px){
-      .bottoni{ gap: 12px; max-width: 360px; }
+    /* Testo principale */
+    .main-text {
+      font-family: "Love Light", cursive;
+      font-weight: bolder;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      text-align: center;
+      margin: 20px 0;
+      color: #fff;
+      text-shadow: 3px 3px 6px rgba(206, 46, 73, 0.6),
+                   0 0 20px rgba(255, 255, 255, 0.3);
+      line-height: 1.4;
+      padding: 0 10px;
+      animation: glow 2s ease-in-out infinite;
     }
-    .warning{
-        color:red;
-        font-weight: bolder;
-        font-size: 2.5rem;
-        font-family: "Love Light", cursive;
+
+    @keyframes glow {
+      0%, 100% { text-shadow: 3px 3px 6px rgba(206, 46, 73, 0.6), 0 0 20px rgba(255, 255, 255, 0.3); }
+      50% { text-shadow: 3px 3px 6px rgba(206, 46, 73, 0.8), 0 0 30px rgba(255, 255, 255, 0.5); }
     }
-    .dai{
-        position: absolute;
-        left: 0;
-        top: 0;
-        display: grid;
-        grid-template-columns: repeat(5,1fr);
-        column-gap: 10px;
+
+    /* Messaggi di avviso */
+    .warning {
+      font-family: "Pacifico", cursive;
+      color: #d63447;
+      font-weight: bold;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      text-align: center;
+      margin: 15px 0;
+      text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8);
+      min-height: 50px;
+      animation: shake 0.5s;
     }
-    .last{
-        color: red;
-        font-weight: bolder;
-        font-size: 1.5rem;
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    /* Contenitore bottoni */
+    .bottoni {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+      position: relative;
+    }
+
+    button {
+      font-family: "Pacifico", cursive;
+      background: linear-gradient(145deg, #ff6b81, #cd5469);
+      color: #fff;
+      border-radius: 50px;
+      border: none;
+      outline: none;
+      box-shadow: 0 8px 15px rgba(206, 46, 73, 0.4),
+                  inset 0 -3px 7px rgba(0, 0, 0, 0.2);
+      padding: 15px 30px;
+      font-size: clamp(1rem, 3vw, 1.2rem);
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    button:active::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    #si {
+      background: linear-gradient(145deg, #52de97, #3eb87b);
+      box-shadow: 0 8px 15px rgba(82, 222, 151, 0.4),
+                  inset 0 -3px 7px rgba(0, 0, 0, 0.2);
+      animation: heartbeat 1.5s infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      10% { transform: scale(1.05); }
+      20% { transform: scale(1); }
+      30% { transform: scale(1.05); }
+      40% { transform: scale(1); }
+    }
+
+    #si:hover {
+      transform: scale(1.1);
+      box-shadow: 0 12px 20px rgba(82, 222, 151, 0.6);
+    }
+
+    #no {
+      position: fixed;
+      z-index: 999;
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    #no:hover {
+      transform: scale(1.05);
+    }
+
+    /* Grid DAI */
+    .dai {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 10px;
+      padding: 10px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .last {
+      font-family: "Pacifico", cursive;
+      color: #d63447;
+      font-weight: bold;
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8);
+      animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      text-align: center;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .bottoni { 
+        gap: 15px; 
+        padding: 15px;
+      }
+      
+      button {
+        padding: 12px 24px;
+      }
+
+      .gif {
+        max-width: 240px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .bottoni { 
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      #no {
+        position: fixed !important;
+      }
     }
   </style>
 </head>
 <body>
-    <audio src="beabadoobee - Glue Song.mp3" id="ad" autoplay muted></audio>
-    <img src="audio-svgrepo-com (1).svg" alt="" width="50px" style="z-index: 10;cursor: pointer;" id="ima" class="oscilla">
-  <img src="Cat Love GIF.gif" alt="gatto" width="200px" class="gif">
-  <div class="dai"></div>
-  <p class="love-light-regular">Mi dedichi la luna questa notte?🌝</p>
-  <p class="warning"></p>
+  <!-- Sfondo cuori animati -->
+  <div class="hearts-bg" id="heartsBackground"></div>
 
-  <div class="bottoni">
-    <button id="si">SI‼️‼️</button>
-    <button id="no">NO ❌❌</button>
+  <!-- Audio -->
+  <audio src="beabadoobee - Glue Song.mp3" id="ad" loop></audio>
+  
+  <!-- Controllo audio -->
+  <svg id="audioControl" class="audio-control" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+    <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+    <path id="soundWaves" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+  </svg>
+
+  <div class="container">
+    <!-- GIF principale -->
+    <div class="gif-container">
+      <img src="Cat Love GIF.gif" alt="gatto" class="gif">
+    </div>
+
+    <!-- Testo principale -->
+    <p class="main-text">Mi dedichi la luna questa notte? 🌝</p>
+
+    <!-- Warning -->
+    <p class="warning" id="warning"></p>
+
+    <!-- Grid DAI -->
+    <div class="dai" id="daiGrid"></div>
+
+    <!-- Bottoni -->
+    <div class="bottoni">
+      <button id="si">SÌ ‼️‼️</button>
+      <button id="no">NO ❌</button>
+    </div>
   </div>
 
   <script>
-    let audio = document.getElementById("ad");
-    let ima=document.getElementById("ima")
-    ima.addEventListener("click",()=>{
-    audio.muted = false;   // tolgo il mute
-  audio.play(); 
-    })
+    // Audio setup
+    const audio = document.getElementById("ad");
+    const audioControl = document.getElementById("audioControl");
+    const soundWaves = document.getElementById("soundWaves");
+    let isPlaying = false;
 
+    audioControl.addEventListener("click", () => {
+      if (isPlaying) {
+        audio.pause();
+        audioControl.classList.remove("playing");
+        soundWaves.style.opacity = "0.3";
+      } else {
+        audio.play();
+        audioControl.classList.add("playing");
+        soundWaves.style.opacity = "1";
+      }
+      isPlaying = !isPlaying;
+    });
 
+    // Auto-play con interazione utente
+    document.body.addEventListener('click', () => {
+      if (!isPlaying) {
+        audio.play();
+        isPlaying = true;
+        audioControl.classList.add("playing");
+        soundWaves.style.opacity = "1";
+      }
+    }, { once: true });
 
-    let cont=0
-    const no = document.getElementById("no");
-    const grid=document.querySelector(".dai")
-    // funzione che muove il pulsante NO in una posizione casuale **dentro la viewport**
-    function muoviNoDentroViewport() {
-      // misure attuali del bottone (larghezza/altezza)
+    // Crea cuori fluttuanti
+    const heartsBackground = document.getElementById("heartsBackground");
+    const heartSymbols = ['❤️', '💕', '💖', '💗', '💝', '💘'];
+    
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'heart-particle';
+      heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+      heart.style.left = Math.random() * 100 + '%';
+      heart.style.animationDuration = (Math.random() * 10 + 10) + 's';
+      heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+      heartsBackground.appendChild(heart);
       
+      setTimeout(() => heart.remove(), 15000);
+    }
+
+    setInterval(createHeart, 800);
+
+    // Logica bottoni
+    let cont = 0;
+    const no = document.getElementById("no");
+    const si = document.getElementById("si");
+    const warning = document.getElementById("warning");
+    const daiGrid = document.getElementById("daiGrid");
+
+    function muoviNoDentroViewport() {
       const btnRect = no.getBoundingClientRect();
       const btnW = btnRect.width;
       const btnH = btnRect.height;
-
-      // dimensione viewport (window.innerWidth/innerHeight)
       const vw = window.innerWidth;
       const vh = window.innerHeight;
 
-      // massimo left/top per fare in modo che il bottone resti completamente dentro lo schermo
-      const maxLeft = Math.max(0, vw - btnW);
-      const maxTop  = Math.max(0, vh - btnH);
+      const maxLeft = Math.max(0, vw - btnW - 20);
+      const maxTop = Math.max(0, vh - btnH - 20);
 
-      // scelgo posizioni casuali fra 0 e max
       const left = Math.random() * maxLeft;
-      const top  = Math.random() * maxTop;
+      const top = Math.random() * maxTop;
 
-      // assegno le coordinate (position: fixed)
       no.style.left = left + "px";
       no.style.top = top + "px";
-      // rimuovo transform iniziale (per non combinare translate con left/top)
-      no.style.transform = "none";
-      cont++
-      if(cont==3){
-            warning.textContent="Ti conviene cliccare di si 😼"
-        }
-    if(cont==6){
-        warning.textContent="Basta insistere 😿"
-    }
-    if(cont>10){
-        warning.textContent="Continuerò con i dai finchè non la smetti!"
-        let p=document.createElement("p")
-        p.classList.add("last")
-        p.textContent="DAI."
-        grid.append(p)
-    }
-    }
-    const warning=document.querySelector(".warning")
-        
-       
-    // sposto il NO quando il mouse passa sopra (desktop)
-    no.addEventListener("mouseover", muoviNoDentroViewport);
+      no.style.transform = "scale(1.05)";
+      
+      setTimeout(() => {
+        no.style.transform = "scale(1)";
+      }, 300);
 
-    // e anche su touch (per mobile) — evita che l'utente tocchi e il bottone "escapes"
-    no.addEventListener("touchstart", (e)=>{
-      e.preventDefault(); // evita che il touch attivi click
-      muoviNoDentroViewport();
-    }, {passive: false});
+      cont++;
 
-    // quando ridimensioni la finestra, se vuoi puoi riposizionare il pulsante (opzionale)
-    window.addEventListener("resize", ()=>{
-      // se il bottone si trova fuori dopo il resize lo riporto dentro
-      const rect = no.getBoundingClientRect();
-      if (rect.right > window.innerWidth || rect.bottom > window.innerHeight) {
-        muoviNoDentroViewport();
+      warning.style.animation = 'none';
+      setTimeout(() => {
+        warning.style.animation = 'shake 0.5s';
+      }, 10);
+
+      if (cont === 3) {
+        warning.textContent = "Ti conviene cliccare di sì 😼";
+      } else if (cont === 6) {
+        warning.textContent = "Basta insistere 😿";
+      } else if (cont > 10) {
+        warning.textContent = "Continuerò con i dai finché non la smetti!";
+        const p = document.createElement("p");
+        p.classList.add("last");
+        p.textContent = "DAI.";
+        daiGrid.appendChild(p);
       }
-    });
+    }
 
-    // --- (Opzionale) posizionamento iniziale più "centrato". Se preferisci puoi
-    // commentare la riga qui sotto e lasciare le posizioni iniziali definite in CSS.
-    window.addEventListener("load", () => {
-      // posiziona NO vicino al lato destro del contenitore centrale all'avvio
+    // Posizionamento iniziale
+    function inizializzaNo() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      no.style.left = (vw * 0.6) + "px";
+      no.style.top = (vh * 0.5) + "px";
+    }
+
+    window.addEventListener("load", inizializzaNo);
+    window.addEventListener("resize", inizializzaNo);
+
+    no.addEventListener("mouseover", muoviNoDentroViewport);
+    no.addEventListener("touchstart", (e) => {
+      e.preventDefault();
       muoviNoDentroViewport();
+    }, { passive: false });
+
+    si.addEventListener("click", () => {
+      si.style.transform = "scale(0.95)";
+      setTimeout(() => {
+        window.location.href = "heart.html";
+      }, 200);
     });
-    const si=document.getElementById("si")
-     si.addEventListener("click", () => {
-    window.location.href = "heart.html"; 
-    // oppure: "https://www.google.com"
-  });
   </script>
 </body>
 </html>

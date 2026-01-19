@@ -6,165 +6,355 @@
   <title>MoonLight</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Love+Light&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Love+Light&family=Pacifico&display=swap" rel="stylesheet">
   <link rel="icon" type="image/gif" href="favicon.ico">
 
   <style>
-    /* layout principale */
-    body{
-      background-color: rgb(245, 200, 208);
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-direction: column;
-      height: 100vh;
-      margin: 0;
+      min-height: 100vh;
+      padding: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Stelle animate */
+    .stars-bg {
+      position: fixed;
       width: 100%;
-      box-sizing: border-box;
+      height: 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1;
     }
 
-    .gif{
-      border-radius:10px;
-      border-color: rgb(250, 164, 179);
-      box-shadow: 5px 5px 5px rgb(243, 110, 132);
-      animation: float 3s ease-in-out infinite;
-        animation-name: spin;
-  animation-duration: 5000ms;
-  animation-iteration-count: infinite;
-  animation-timing-function: linear; 
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 3s infinite;
     }
-    @keyframes spin {
-    from {
-        transform:rotate(0deg);
-    }
-    to {
-        transform:rotate(360deg);
-    }
-}
 
-    .love-light-regular {
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* Luna animata */
+    .moon {
+      position: fixed;
+      top: 10%;
+      right: 10%;
+      width: 100px;
+      height: 100px;
+      background: radial-gradient(circle at 30% 30%, #fff, #f0e68c);
+      border-radius: 50%;
+      box-shadow: 0 0 40px rgba(255, 255, 255, 0.8),
+                  0 0 80px rgba(255, 255, 255, 0.4),
+                  inset -10px -10px 20px rgba(0, 0, 0, 0.1);
+      animation: float-moon 6s ease-in-out infinite;
+      z-index: 2;
+    }
+
+    @keyframes float-moon {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-30px); }
+    }
+
+    /* Contenitore principale */
+    .container {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 500px;
+      animation: fadeIn 1.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Controllo audio */
+    .audio-control {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 10;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+    }
+
+    .audio-control:hover {
+      transform: scale(1.1);
+    }
+
+    .audio-control.playing {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+
+    /* GIF principale */
+    .gif-container {
+      margin-bottom: 40px;
+      position: relative;
+      perspective: 1000px;
+    }
+
+    .gif {
+      border-radius: 20px;
+      border: 5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3),
+                  0 0 50px rgba(255, 255, 255, 0.5);
+      animation: rotate3d 8s linear infinite;
+      max-width: 300px;
+      width: 90%;
+      height: auto;
+      display: block;
+      transition: all 0.3s ease;
+    }
+
+    .gif:hover {
+      transform: scale(1.05);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4),
+                  0 0 70px rgba(255, 255, 255, 0.7);
+    }
+
+    @keyframes rotate3d {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(360deg); }
+    }
+
+    /* Testo principale */
+    .main-text {
       font-family: "Love Light", cursive;
       font-weight: bolder;
-      font-style: normal;
-      font-size: 2.4rem;
+      font-size: clamp(2rem, 6vw, 3.2rem);
       text-align: center;
-      margin: 10px 0 20px;
+      margin: 20px 0;
+      color: #fff;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.8),
+                   0 0 20px rgba(255, 255, 255, 0.6),
+                   0 0 30px rgba(255, 255, 255, 0.4),
+                   3px 3px 6px rgba(0, 0, 0, 0.3);
+      line-height: 1.4;
+      padding: 0 10px;
+      animation: textGlow 3s ease-in-out infinite;
     }
 
-    /* bottoni: contenitore orizzontale */
-    .bottoni{
-      display: flex;
-      gap: 30px;
-      align-items: center;
-      justify-content: center;
-      position: relative; /* non necessario per la soluzione, ma utile se vuoi posizionare elementi "relativi" qui */
-      width: 100%;
-      max-width: 420px;
-      padding: 10px;
+    @keyframes textGlow {
+      0%, 100% { 
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.8),
+                     0 0 20px rgba(255, 255, 255, 0.6),
+                     0 0 30px rgba(255, 255, 255, 0.4),
+                     3px 3px 6px rgba(0, 0, 0, 0.3);
+      }
+      50% { 
+        text-shadow: 0 0 20px rgba(255, 255, 255, 1),
+                     0 0 30px rgba(255, 255, 255, 0.8),
+                     0 0 40px rgba(255, 255, 255, 0.6),
+                     3px 3px 6px rgba(0, 0, 0, 0.3);
+      }
     }
 
-    button{
-      background-color: rgb(205, 84, 105);
-      color: aliceblue;
-      border-radius: 20px;
-      border: none;
-      outline: none;
-      box-shadow: 5px 5px 5px rgb(206, 46, 73);
-      padding: 10px 15px;
-      text-align: center;
-      font-size: 1.1rem;
-      font-weight: bolder;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    /* effetto hover SOLO per i bottoni diversi da #si (così #si non aumenta) */
-    .bottoni button:not(#si):hover{
-      transform: scale(1.2);
-    }
-
-    /* rendiamo il NO posizionato rispetto alla viewport (position: fixed) */
-    #no{
+    /* Cuori fluttuanti */
+    .floating-hearts {
       position: fixed;
-      /* posizioni iniziali */
-      left: calc(50% + 80px);
-      top: 50%;
-      transform: translate(-50%,-50%);
-      /* aumentare z-index così rimane sopra gli altri elementi */
-      z-index: 999;
+      bottom: -50px;
+      animation: floatUp 8s linear infinite;
+      font-size: 30px;
+      opacity: 0.7;
+      z-index: 2;
     }
 
-    /* evita che il pulsante si sposti verticalmente con margini (gestito da left/top) */
-    #no, #si { margin: 0; }
-
-    @keyframes float {
-      0%{ transform: translateY(0px); }
-      50%{ transform: translateY(-20px); }
-      100%{ transform: translateY(0px); }
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.7;
+      }
+      90% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(-100vh) rotate(360deg);
+        opacity: 0;
+      }
     }
 
-    /* piccola regola per mobile: allargare il gap se lo schermo è stretto */
-    @media (max-width:420px){
-      .bottoni{ gap: 12px; max-width: 360px; }
+    /* Confetti effect */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background-color: #f0f;
+      animation: confetti-fall 5s linear infinite;
+      z-index: 2;
     }
-    .warning{
-        color:red;
-        font-weight: bolder;
-        font-size: 2.5rem;
-        font-family: "Love Light", cursive;
+
+    @keyframes confetti-fall {
+      0% {
+        transform: translateY(-100vh) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
     }
-    .dai{
-        position: absolute;
-        left: 0;
-        top: 0;
-        display: grid;
-        grid-template-columns: repeat(5,1fr);
-        column-gap: 10px;
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .moon {
+        width: 70px;
+        height: 70px;
+        top: 5%;
+        right: 5%;
+      }
+
+      .gif {
+        max-width: 250px;
+      }
     }
-    .last{
-        color: red;
-        font-weight: bolder;
-        font-size: 1.5rem;
+
+    @media (max-width: 360px) {
+      .main-text {
+        font-size: 1.6rem;
+      }
     }
-    @keyframes oscillazione {
-  0%   { transform: translate(0, 0); }
-  25%  { transform: translate(-20px, 10px); } /* sinistra + giù */
-  50%  { transform: translate(20px, 0); }     /* destra */
-  75%  { transform: translate(-20px, -10px);} /* sinistra + su */
-  100% { transform: translate(0, 0); }        /* torna al centro */
-}
-
-.oscilla {
-  animation: oscillazione 3s infinite ease-in-out;
-}
-@media (max-width:420px){
-  .love-light-regular { font-size: 1.6rem; }
-  .warning { font-size: 1.8rem; }
-}
-
-
-.gif {
-  max-width: 80%;
-  height: auto;
-}
-
   </style>
 </head>
 <body>
-    <audio src="beabadoobee - Glue Song.mp3" id="ad" autoplay muted></audio>
-    <img src="audio-svgrepo-com (1).svg" alt="" width="50px" style="z-index: 10;cursor: pointer;" id="ima" class="oscilla">
-  <img src="gif.gif" alt="gatto" width="200px" class="gif">
-  <div class="dai"></div>
-  <p class="love-light-regular">Sapevo che avresti accettato😸</p>
-  <p class="warning"></p>
-<script>
-    let audio = document.getElementById("ad");
-    let ima=document.getElementById("ima")
-    ima.addEventListener("click",()=>{
-    audio.muted = false;   // tolgo il mute
-  audio.play(); 
-    })
+  <!-- Stelle -->
+  <div class="stars-bg" id="starsBackground"></div>
 
-</script>
+  <!-- Luna -->
+  <div class="moon"></div>
+
+  <!-- Audio -->
+  <audio src="beabadoobee - Glue Song.mp3" id="ad" loop></audio>
+  
+  <!-- Controllo audio -->
+  <svg id="audioControl" class="audio-control" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+    <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+    <path id="soundWaves" d="M15.54 8.46a5 5 0 0 1 0 7.07M18.07 5.93a10 10 0 0 1 0 12.14"/>
+  </svg>
+
+  <div class="container">
+    <!-- GIF principale -->
+    <div class="gif-container">
+      <img src="gif.gif" alt="celebrazione" class="gif">
+    </div>
+
+    <!-- Testo principale -->
+    <p class="main-text">Sapevo che avresti accettato 😸✨</p>
+  </div>
+
+  <script>
+    // Audio setup
+    const audio = document.getElementById("ad");
+    const audioControl = document.getElementById("audioControl");
+    const soundWaves = document.getElementById("soundWaves");
+    let isPlaying = false;
+
+    audioControl.addEventListener("click", () => {
+      if (isPlaying) {
+        audio.pause();
+        audioControl.classList.remove("playing");
+        soundWaves.style.opacity = "0.3";
+      } else {
+        audio.play();
+        audioControl.classList.add("playing");
+        soundWaves.style.opacity = "1";
+      }
+      isPlaying = !isPlaying;
+    });
+
+    // Auto-play con interazione utente
+    document.body.addEventListener('click', () => {
+      if (!isPlaying) {
+        audio.play();
+        isPlaying = true;
+        audioControl.classList.add("playing");
+        soundWaves.style.opacity = "1";
+      }
+    }, { once: true });
+
+    // Crea stelle
+    const starsBackground = document.getElementById("starsBackground");
+    
+    function createStar() {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 3 + 1;
+      star.style.width = size + 'px';
+      star.style.height = size + 'px';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.animationDelay = Math.random() * 3 + 's';
+      star.style.animationDuration = (Math.random() * 2 + 2) + 's';
+      starsBackground.appendChild(star);
+    }
+
+    for (let i = 0; i < 100; i++) {
+      createStar();
+    }
+
+    // Crea cuori fluttuanti
+    function createFloatingHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'floating-hearts';
+      heart.textContent = ['💕', '💖', '💗', '💝'][Math.floor(Math.random() * 4)];
+      heart.style.left = Math.random() * 100 + '%';
+      heart.style.animationDuration = (Math.random() * 4 + 6) + 's';
+      heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+      document.body.appendChild(heart);
+      
+      setTimeout(() => heart.remove(), 8000);
+    }
+
+    setInterval(createFloatingHeart, 1000);
+
+    // Crea confetti
+    function createConfetti() {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti';
+      const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7', '#fd79a8'];
+      confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      confetti.style.left = Math.random() * 100 + '%';
+      confetti.style.animationDuration = (Math.random() * 3 + 3) + 's';
+      confetti.style.animationDelay = Math.random() * 2 + 's';
+      document.body.appendChild(confetti);
+      
+      setTimeout(() => confetti.remove(), 5000);
+    }
+
+    for (let i = 0; i < 30; i++) {
+      setTimeout(createConfetti, i * 200);
+    }
+
+    setInterval(createConfetti, 300);
+  </script>
 </body>
 </html>
